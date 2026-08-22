@@ -40,7 +40,7 @@ export const ThemeSelector: React.FC = () => {
       {isOpen && (
         <div className="absolute right-0 mt-1.5 w-48 rounded-2xl bg-slate-900/95 backdrop-blur-md border border-slate-700/80 shadow-2xl py-1 z-[9999] animate-in fade-in zoom-in-95 duration-150">
           <div className="px-3 py-1.5 border-b border-slate-800 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-            Select EDM Theme
+            Select a coool color theme!
           </div>
           {Object.values(EDM_THEMES).map((theme) => {
             const isSelected = theme.id === currentThemeId;
