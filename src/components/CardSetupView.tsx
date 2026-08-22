@@ -60,7 +60,7 @@ export const CardSetupView: React.FC = () => {
   const allCardsComplete = cards.every((c) => isCardComplete(c));
 
   // Helper to advance to the next empty/next cell in order
-  const advanceToNextCell = (r: number, c: number) => {
+  const advanceToNextCell = (r: number, c: number, shouldFocusInput = false) => {
     let nextR = r;
     let nextC = c + 1;
     if (nextC > 4) {
@@ -72,9 +72,11 @@ export const CardSetupView: React.FC = () => {
     }
     if (nextR <= 4) {
       setSelectedCell({ row: nextR, col: nextC });
-      const nextElem = document.getElementById(`cell-input-${nextR}-${nextC}`);
-      if (nextElem) {
-        nextElem.focus();
+      if (shouldFocusInput) {
+        const nextElem = document.getElementById(`cell-input-${nextR}-${nextC}`);
+        if (nextElem) {
+          nextElem.focus();
+        }
       }
     }
   };
@@ -119,7 +121,7 @@ export const CardSetupView: React.FC = () => {
 
       updateCellNumber(activeCardIndex, r, c, num);
       if (num > Math.floor(range.max / 10) && num >= range.min && num <= range.max) {
-        advanceToNextCell(r, c);
+        advanceToNextCell(r, c, true);
       }
     } else if (cleanVal.length === 2) {
       if (num < range.min || num > range.max) {
@@ -132,7 +134,7 @@ export const CardSetupView: React.FC = () => {
       }
 
       updateCellNumber(activeCardIndex, r, c, num);
-      advanceToNextCell(r, c);
+      advanceToNextCell(r, c, true);
     }
   };
 
@@ -158,7 +160,8 @@ export const CardSetupView: React.FC = () => {
     }
 
     updateCellNumber(activeCardIndex, row, col, num);
-    advanceToNextCell(row, col);
+    // Don't focus the native input so iOS keypad doesn't pop up while using tap-to-fill
+    advanceToNextCell(row, col, false);
   };
 
   // Switch card with incomplete checking & shake
