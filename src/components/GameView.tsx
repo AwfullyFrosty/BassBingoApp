@@ -34,9 +34,9 @@ export const GameView: React.FC = () => {
   };
 
   return (
-    <div className={`flex flex-col h-screen max-h-screen ${theme.background} text-slate-100 max-w-md mx-auto justify-between overflow-hidden`}>
+    <div className={`flex flex-col min-h-screen ${theme.background} text-slate-100 max-w-md mx-auto justify-between overflow-y-auto pb-4`}>
       {/* Game Header */}
-      <header className="px-3 pt-3 pb-1.5 bg-slate-950/80 border-b border-slate-900 flex items-center justify-between relative z-50">
+      <header className="px-3 pt-3 pb-1.5 bg-slate-950/80 border-b border-slate-900 flex items-center justify-between sticky top-0 z-50 backdrop-blur">
         <div className="flex items-center gap-1.5">
           <h1 className="font-black text-base tracking-tight text-white">BASS BINGO</h1>
           <span className="text-[9px] font-bold uppercase bg-slate-900 border border-slate-800 text-slate-300 px-1.5 py-0.2 rounded-full">

@@ -232,9 +232,9 @@ export const CardSetupView: React.FC = () => {
   );
 
   return (
-    <div className={`flex flex-col h-screen max-h-screen ${theme.background} text-slate-100 max-w-md mx-auto justify-between overflow-hidden`}>
+    <div className={`flex flex-col min-h-screen ${theme.background} text-slate-100 max-w-md mx-auto justify-between overflow-y-auto pb-6`}>
       {/* Top App Header with Reset Button and EDM Theme Dropdown */}
-      <header className="px-3 pt-3 pb-1.5 flex items-center justify-between border-b border-slate-900 bg-slate-950/60 backdrop-blur relative z-50">
+      <header className="px-3 pt-3 pb-1.5 flex items-center justify-between border-b border-slate-900 bg-slate-950/60 backdrop-blur sticky top-0 z-50">
         <div className="flex items-center gap-2">
           <h1 className="text-lg font-black tracking-tight text-white">BASS BINGO</h1>
           <span className="text-[10px] font-bold uppercase tracking-wider bg-fuchsia-600/25 text-pink-300 border border-pink-500/30 px-2 py-0.5 rounded-full">
