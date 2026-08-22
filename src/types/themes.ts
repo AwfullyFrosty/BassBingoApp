@@ -24,7 +24,7 @@ export interface ThemeColors {
 export const EDM_THEMES: Record<ThemeId, ThemeColors> = {
   'cyber-pink': {
     id: 'cyber-pink',
-    name: 'Emily Pink',
+    name: "EM's Fav",
     emoji: '🌸',
     background: 'bg-slate-950',
     cardBackground: 'bg-pink-950/40 border-pink-500/30',
@@ -64,7 +64,7 @@ export const EDM_THEMES: Record<ThemeId, ThemeColors> = {
   },
   'electric-forest': {
     id: 'electric-forest',
-    name: 'Electric Forest',
+    name: 'ELECTRIC FOREST',
     emoji: '🌲',
     background: 'bg-stone-950',
     cardBackground: 'bg-emerald-950/40 border-emerald-500/30',
