@@ -119,7 +119,7 @@ src/
 │   ├── NumberKeypad.tsx        # Compact numpad + 1-75 quick-pick drawer
 │   ├── CalledNumbersBar.tsx    # Chronological bottom ticker + undo button
 │   ├── CardTabsHeader.tsx      # Card 1/2/3 tabs with "N-Away" status badges
-│   ├── ThemeSelector.tsx       # 5 EDM themes dropdown (Dubstep, Cyber Pink, Electric Forest, etc.)
+│   ├── ThemeSelector.tsx       # 5 EDM themes dropdown (Dubstep, Emily Pink, Electric Forest, etc.)
 │   ├── ResetConfirmModal.tsx   # Safety confirmation dialog for resetting rounds / cards
 │   └── WinCelebrationModal.tsx # Confetti + winning line highlight view
 ├── store/

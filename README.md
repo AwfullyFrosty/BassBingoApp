@@ -23,7 +23,7 @@ When playing live or recreational bingo across 3 cards at a venue, keeping up wi
 - **Step-by-Step Card Flow**: Setup guides you through Card 1 $\rightarrow$ Card 2 $\rightarrow$ Card 3, ensuring all numbers are valid before locking.
 - **5 EDM-Themed Color Schemes**:
   - 🔊 **Dubstep / Bass Drop** (Default)
-  - 🌸 **Cyber Pink / Neon Barbie**
+  - 🌸 **Emily Pink**
   - 🌲 **Electric Forest**
   - ⚡ **Laser Beam / High Voltage**
   - 🌌 **Midnight Rave / UV Glow**

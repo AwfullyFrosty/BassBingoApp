@@ -24,7 +24,7 @@ export interface ThemeColors {
 export const EDM_THEMES: Record<ThemeId, ThemeColors> = {
   'cyber-pink': {
     id: 'cyber-pink',
-    name: 'Cyber Pink / Neon Barbie',
+    name: 'Emily Pink',
     emoji: '🌸',
     background: 'bg-slate-950',
     cardBackground: 'bg-pink-950/40 border-pink-500/30',
