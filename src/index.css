@@ -14,6 +14,15 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* iOS Safe Area Padding Utilities */
+.safe-top {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+.safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
 /* Custom scrollbar for called numbers ticker */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
