@@ -69,7 +69,7 @@ export const WinCelebrationModal: React.FC = () => {
         </h2>
 
         <p className="text-slate-300 text-sm mb-4">
-          Congratulations! You just completed a winning line!
+          LET'S GOOOO! YELL BINGO! GET THAT TICKET!
         </p>
 
         <div className="space-y-2 mb-6 text-left">
@@ -83,9 +83,6 @@ export const WinCelebrationModal: React.FC = () => {
                 <span className="text-xs bg-amber-400 text-slate-950 px-2 py-0.5 rounded-md font-black">
                   WINNER
                 </span>
-              </div>
-              <div className="text-xs text-slate-400">
-                Pattern: {card.winningPatterns.join(', ')}
               </div>
             </div>
           ))}
