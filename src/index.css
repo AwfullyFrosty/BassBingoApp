@@ -6,12 +6,35 @@
   color-scheme: dark;
 }
 
+html {
+  background-color: #020617; /* slate-950 */
+  color-scheme: dark;
+  height: -webkit-fill-available;
+}
+
 body {
   margin: 0;
   padding: 0;
   background-color: #020617; /* slate-950 */
+  color: #f8fafc;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   -webkit-tap-highlight-color: transparent;
+  min-height: 100vh;
+  min-height: 100dvh;
+  min-height: -webkit-fill-available;
+}
+
+#root {
+  background-color: #020617;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Force dark input/button styling on iOS Safari */
+input, select, textarea, button {
+  -webkit-appearance: none;
+  appearance: none;
+  color-scheme: dark;
 }
 
 /* iOS Safe Area Padding Utilities */
@@ -19,8 +42,20 @@ body {
   padding-top: max(0.75rem, env(safe-area-inset-top));
 }
 
+@media (display-mode: standalone) {
+  .safe-top {
+    padding-top: max(1.25rem, env(safe-area-inset-top));
+  }
+}
+
 .safe-bottom {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+@media (display-mode: standalone) {
+  .safe-bottom {
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+  }
 }
 
 /* Custom scrollbar for called numbers ticker */
