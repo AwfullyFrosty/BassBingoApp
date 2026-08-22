@@ -44,7 +44,7 @@ export const EDM_THEMES: Record<ThemeId, ThemeColors> = {
   },
   'bass-drop': {
     id: 'bass-drop',
-    name: 'Dubstep / Bass Drop',
+    name: 'WUBS',
     emoji: '🔊',
     background: 'bg-slate-950',
     cardBackground: 'bg-slate-900 border-slate-800',
@@ -84,7 +84,7 @@ export const EDM_THEMES: Record<ThemeId, ThemeColors> = {
   },
   'laser-beam': {
     id: 'laser-beam',
-    name: 'Laser Beam / High Voltage',
+    name: 'LAZERS!',
     emoji: '⚡',
     background: 'bg-neutral-950',
     cardBackground: 'bg-amber-950/30 border-amber-500/30',
@@ -104,7 +104,7 @@ export const EDM_THEMES: Record<ThemeId, ThemeColors> = {
   },
   'midnight-rave': {
     id: 'midnight-rave',
-    name: 'Midnight Rave / UV Glow',
+    name: 'RAVING',
     emoji: '🌌',
     background: 'bg-slate-950',
     cardBackground: 'bg-purple-950/40 border-purple-500/30',
