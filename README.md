@@ -12,13 +12,21 @@ When playing live or recreational bingo across 3 cards at a venue, keeping up wi
 - **Installable PWA**: Works like a native iOS/Android app. Just visit your Vercel URL in Safari, tap **"Add to Home Screen"**, and launch it in full-screen standalone mode with an app icon.
 - **100% Offline Support**: Built with Service Workers and Cache Storage. Works completely in venues with zero Wi-Fi or cellular signal.
 - **3-Card Simultaneous View**: Seamlessly toggle between Card 1, Card 2, and Card 3 with quick-glance status chips, or view them side-by-side.
-- **Single-Input Instant Daubing**: Enter a called number once (via smart numpad or quick grid), and it daubs across all 3 cards simultaneously.
-- **Strict Column Validation**:
+- **Single-Input Instant Daubing**: Enter a called number once (via compact numpad or quick grid), and it daubs across all 3 cards simultaneously.
+- **Strict Column Validation & Quick Select**:
   - **B**: 1 – 15
   - **I**: 16 – 30
   - **N**: 31 – 45 (Center slot is always `FREE`)
   - **G**: 46 – 60
   - **O**: 61 – 75
+  - Dynamic column drawer filters allowed numbers and blocks duplicates with a cell-shake animation.
+- **Step-by-Step Card Flow**: Setup guides you through Card 1 $\rightarrow$ Card 2 $\rightarrow$ Card 3, ensuring all numbers are valid before locking.
+- **5 EDM-Themed Color Schemes**:
+  - 🔊 **Dubstep / Bass Drop** (Default)
+  - 🌸 **Cyber Pink / Neon Barbie**
+  - 🌲 **Electric Forest**
+  - ⚡ **Laser Beam / High Voltage**
+  - 🌌 **Midnight Rave / UV Glow**
 - **Real-Time Closeness Indicator**: Shows how many marks each card is away from winning (e.g., *"Card 2: 1 Away! (Needs G-52)"*).
 - **Automated Win Detection & Highlighting**:
   - 5 Horizontal rows
@@ -29,7 +37,7 @@ When playing live or recreational bingo across 3 cards at a venue, keeping up wi
 - **Called Numbers Bar with Undo**: Chronological ticker at the bottom showing all called numbers with one-tap undo if a number was misentered.
 - **Dual Reset Modes**:
   - **Reset Round (New Game)**: Clears called numbers and marks for the next game while preserving your 3 card configurations.
-  - **New Cards (Reset All)**: Clears card numbers to input fresh cards from scratch.
+  - **New Cards / Setup Reset**: Clears card numbers to input fresh cards from scratch with safety confirmations.
 - **Zero Cost & Privacy Focused**: No ads, no logins, no tracking, and no paid Apple Developer subscriptions.
 
 ---

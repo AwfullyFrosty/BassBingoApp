@@ -113,33 +113,40 @@ For each card and every pattern $P$:
 ```
 src/
 ├── components/
-│   ├── CardSetupView.tsx       # 3-tab card input with real-time validation
-│   ├── GameView.tsx            # Active game screen
-│   ├── BingoCardGrid.tsx       # 5x5 card renderer with daub animations
-│   ├── NumberKeypad.tsx        # Fast 2-digit numpad + quick-pick modal
+│   ├── CardSetupView.tsx       # 3-step card input with allowed quick-select & cell shake
+│   ├── GameView.tsx            # Active game screen with compact mobile layout
+│   ├── BingoCardGrid.tsx       # 5x5 card renderer with daub & winning line animations
+│   ├── NumberKeypad.tsx        # Compact numpad + 1-75 quick-pick drawer
 │   ├── CalledNumbersBar.tsx    # Chronological bottom ticker + undo button
 │   ├── CardTabsHeader.tsx      # Card 1/2/3 tabs with "N-Away" status badges
+│   ├── ThemeSelector.tsx       # 5 EDM themes dropdown (Dubstep, Cyber Pink, Electric Forest, etc.)
+│   ├── ResetConfirmModal.tsx   # Safety confirmation dialog for resetting rounds / cards
 │   └── WinCelebrationModal.tsx # Confetti + winning line highlight view
 ├── store/
-│   └── useBingoStore.ts        # Zustand store with localStorage persistence
+│   └── useBingoStore.ts        # Zustand store with localStorage persistence & themes
 ├── utils/
-│   └── bingoEngine.ts          # Pattern detection and math
-└── types/
-    └── bingo.ts
+│   └── bingoEngine.ts          # Pattern detection, validation, & distance-to-win math
+├── types/
+│   ├── bingo.ts                # Card, cell, grid & column interfaces
+│   └── themes.ts               # EDM theme definitions & color mappings
+├── pwa.ts                      # Service worker registration for 100% offline gameplay
+└── main.tsx
 ```
 
 ### 4.2 Key Interactions
 - **Card Setup Screen**:
-  - Auto-advance to next cell when a 2-digit number is typed.
-  - Column validation error states (red ring if out of bounds, duplicate warning).
-  - "Generate Sample Cards" button for quick testing.
+  - Step-by-step navigation: **Next Card (Card 2) $\rightarrow$ Next Card (Card 3) $\rightarrow$ Lock Cards & Start Game**.
+  - Dynamic allowed number selector for the active column below the grid.
+  - Strict duplicate blocking with a red highlight and **cell shake animation** (`animate-shake`).
+  - Top header includes a dedicated **Reset** button (with confirmation) and **EDM Theme Selector**.
 - **Game Screen**:
   - Top tab bar shows all 3 cards with live status chips (e.g., `Card 1: 2 Away`, `Card 2: 1 AWAY! 🔥`, `Card 3: 3 Away`).
+  - Single-screen layout optimized for mobile screens without vertical page scrolling.
   - Tapping a called number in the bottom bar triggers an **Undo** confirmation to fix mistakes.
   - Haptic vibration triggered on mobile when a number is marked or a Bingo is hit.
 - **Dual Reset Modals**:
   - **Reset Round**: Resets marks and called numbers to 0, increments round count, keeps card setups.
-  - **New Cards**: Confirms discard and navigates back to setup.
+  - **New Cards / Setup Reset**: Confirms discard and wipes card numbers to start fresh.
 
 ---
 
