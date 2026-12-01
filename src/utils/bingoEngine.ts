@@ -27,7 +27,7 @@ export function createEmptyGrid(cardId: string): BingoGrid {
         row: r,
         col: c,
         letter: COLUMNS[c],
-        value: isCenter ? 'FREE' : ('' as unknown as number),
+        value: isCenter ? 'FREE' : '',
         isMarked: isCenter,
       });
     }
@@ -37,38 +37,21 @@ export function createEmptyGrid(cardId: string): BingoGrid {
 }
 
 /**
- * Creates initial 3 empty bingo cards
+ * Creates the requested number of empty bingo cards.
  */
-export function createInitialCards(): BingoCard[] {
-  return [
-    {
-      id: 'card-1',
-      name: 'Card 1',
-      grid: createEmptyGrid('card-1'),
+export function createInitialCards(count: number): BingoCard[] {
+  return Array.from({ length: count }, (_, index) => {
+    const id = `card-${index + 1}`;
+    return {
+      id,
+      name: `Card ${index + 1}`,
+      grid: createEmptyGrid(id),
       isBingo: false,
       winningPatterns: [],
       bestDistanceToWin: 4,
       targetNumbersForWin: [],
-    },
-    {
-      id: 'card-2',
-      name: 'Card 2',
-      grid: createEmptyGrid('card-2'),
-      isBingo: false,
-      winningPatterns: [],
-      bestDistanceToWin: 4,
-      targetNumbersForWin: [],
-    },
-    {
-      id: 'card-3',
-      name: 'Card 3',
-      grid: createEmptyGrid('card-3'),
-      isBingo: false,
-      winningPatterns: [],
-      bestDistanceToWin: 4,
-      targetNumbersForWin: [],
-    },
-  ];
+    };
+  });
 }
 
 /**

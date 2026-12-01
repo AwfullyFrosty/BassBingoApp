@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useBingoStore } from '../store/useBingoStore';
 import { BingoCardGrid } from './BingoCardGrid';
 import { ThemeSelector } from './ThemeSelector';
 import { ResetConfirmModal } from './ResetConfirmModal';
+import { CardScanner } from './CardScanner';
 import { COLUMNS, COLUMN_RANGES, BingoColumn, BingoCard } from '../types/bingo';
-import { Play, ArrowRight, CheckCircle2, RotateCcw } from 'lucide-react';
+import { validateCard } from '../utils/bingoEngine';
+import { Play, ArrowRight, CheckCircle2, RotateCcw, Camera } from 'lucide-react';
 
 export const CardSetupView: React.FC = () => {
   const {
@@ -14,6 +16,8 @@ export const CardSetupView: React.FC = () => {
     updateCellNumber,
     startGame,
     resetAllCards,
+    cardsNeedingReview,
+    confirmCardReview,
     getTheme,
   } = useBingoStore();
 
@@ -22,6 +26,13 @@ export const CardSetupView: React.FC = () => {
   const [shakingCell, setShakingCell] = useState<{ row: number; col: number } | null>(null);
   const [unfilledCells, setUnfilledCells] = useState<Set<string>>(new Set());
   const [showResetModal, setShowResetModal] = useState<boolean>(false);
+  const [showScanner, setShowScanner] = useState(false);
+  const [setupError, setSetupError] = useState('');
+  const activeTabRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    activeTabRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [activeCardIndex]);
 
   const activeCard = cards[activeCardIndex] || cards[0];
   const activeColLetter: BingoColumn = COLUMNS[selectedCell.col];
@@ -54,7 +65,7 @@ export const CardSetupView: React.FC = () => {
   };
 
   const isCardComplete = (card: BingoCard): boolean => {
-    return getMissingCellsForCard(card).length === 0;
+    return validateCard(card).isValid;
   };
 
   const allCardsComplete = cards.every((c) => isCardComplete(c));
@@ -177,21 +188,40 @@ export const CardSetupView: React.FC = () => {
       setSelectedCell({ row: currentMissing[0].row, col: currentMissing[0].col });
       return;
     }
+    if (targetIndex > activeCardIndex && !isCardComplete(activeCard)) {
+      setSetupError(validateCard(activeCard).errors[0]);
+      return;
+    }
+    if (targetIndex > activeCardIndex && cardsNeedingReview.includes(activeCard.id)) {
+      setSetupError('Review and confirm this scanned card before continuing.');
+      return;
+    }
 
+    setSetupError('');
     setUnfilledCells(new Set());
     setActiveCardIndex(targetIndex);
     setSelectedCell({ row: 0, col: 0 });
   };
 
   const handleBottomAction = () => {
-    // If not on Card 3 (index < 2), action is Next Card ->
-    if (activeCardIndex < 2) {
+    setSetupError('');
+    if (cardsNeedingReview.includes(activeCard.id)) {
+      setSetupError('Review and confirm this scanned card before continuing.');
+      return;
+    }
+    if (activeCardIndex < cards.length - 1) {
       const missing = getMissingCellsForCard(activeCard);
       if (missing.length > 0) {
         const missingSet = new Set(missing.map((m) => `${m.row}-${m.col}`));
         setUnfilledCells(missingSet);
         triggerShake(missing[0].row, missing[0].col);
         setSelectedCell({ row: missing[0].row, col: missing[0].col });
+        return;
+      }
+
+      const validation = validateCard(activeCard);
+      if (!validation.isValid) {
+        setSetupError(validation.errors[0]);
         return;
       }
 
@@ -202,18 +232,7 @@ export const CardSetupView: React.FC = () => {
       return;
     }
 
-    // On Card 3 (index === 2), action is Lock Cards & Start Game
-    const missingOnCard3 = getMissingCellsForCard(cards[2]);
-    if (missingOnCard3.length > 0) {
-      const missingSet = new Set(missingOnCard3.map((m) => `${m.row}-${m.col}`));
-      setUnfilledCells(missingSet);
-      triggerShake(missingOnCard3[0].row, missingOnCard3[0].col);
-      setSelectedCell({ row: missingOnCard3[0].row, col: missingOnCard3[0].col });
-      return;
-    }
-
-    // Verify all other cards in case user skipped backward
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < cards.length; i++) {
       const missing = getMissingCellsForCard(cards[i]);
       if (missing.length > 0) {
         setActiveCardIndex(i);
@@ -223,9 +242,21 @@ export const CardSetupView: React.FC = () => {
         setSelectedCell({ row: missing[0].row, col: missing[0].col });
         return;
       }
+      const validation = validateCard(cards[i]);
+      if (!validation.isValid) {
+        setActiveCardIndex(i);
+        setSetupError(validation.errors[0]);
+        return;
+      }
+      if (cardsNeedingReview.includes(cards[i].id)) {
+        setActiveCardIndex(i);
+        setSetupError('Review and confirm this scanned card before continuing.');
+        return;
+      }
     }
 
-    startGame();
+    const result = startGame();
+    if (!result.success) setSetupError(result.errors.join(' '));
   };
 
   const numbersInCurrentColumn = new Set(
@@ -251,7 +282,7 @@ export const CardSetupView: React.FC = () => {
             type="button"
             onClick={() => setShowResetModal(true)}
             className="flex items-center gap-1 px-2.5 py-1 bg-slate-900/90 hover:bg-rose-950/50 border border-slate-700/80 hover:border-rose-500/50 text-slate-300 hover:text-rose-300 rounded-xl text-xs font-bold transition shadow-sm active:scale-95"
-            title="Reset/Clear all 3 cards"
+            title="Clear all cards"
           >
             <RotateCcw className="w-3.5 h-3.5 text-rose-400" />
             <span>Reset</span>
@@ -262,15 +293,16 @@ export const CardSetupView: React.FC = () => {
       </header>
 
       {/* Card Tab Switcher */}
-      <div className="flex gap-1.5 px-3 py-1.5 bg-slate-900/40 border-b border-slate-900">
+      <div className="flex gap-1.5 px-3 py-1.5 bg-slate-900/40 border-b border-slate-900 overflow-x-auto">
         {cards.map((card, idx) => {
           const isActive = activeCardIndex === idx;
           const complete = isCardComplete(card);
           return (
             <button
               key={card.id}
+              ref={isActive ? activeTabRef : undefined}
               onClick={() => handleSelectCardTab(idx)}
-              className={`flex-1 py-1 rounded-xl font-black text-xs transition-all border flex items-center justify-center gap-1 ${
+              className={`flex-1 min-w-[72px] py-1 rounded-xl font-black text-xs transition-all border flex items-center justify-center gap-1 ${
                 isActive
                   ? `${theme.activeTab} shadow-md`
                   : 'bg-slate-950/80 border-slate-800 text-slate-400 hover:text-white'
@@ -283,6 +315,12 @@ export const CardSetupView: React.FC = () => {
             </button>
           );
         })}
+      </div>
+
+      <div className="px-3 pt-2">
+        <button type="button" onClick={() => setShowScanner(true)} className="w-full py-2 rounded-xl border border-pink-500/50 bg-pink-950/30 font-bold text-sm flex items-center justify-center gap-2">
+          <Camera className="w-4 h-4" /> Scan {activeCard.name}
+        </button>
       </div>
 
       {/* 5x5 Card Grid Area */}
@@ -304,6 +342,15 @@ export const CardSetupView: React.FC = () => {
           onCellChange={handleCellChange}
         />
       </div>
+
+      {cardsNeedingReview.includes(activeCard.id) && (
+        <div className="mx-3 my-2 p-3 rounded-xl border border-amber-500/50 bg-amber-950/30">
+          <p className="text-sm text-amber-200">Check every number against your physical card and fill in any empty boxes. Scans can make mistakes.</p>
+          <button type="button" onClick={() => { confirmCardReview(activeCard.id); setSetupError(''); }} className="mt-2 px-3 py-2 rounded-lg bg-amber-500 text-slate-950 text-sm font-bold">
+            I have checked this card
+          </button>
+        </div>
+      )}
 
       {/* Quick Select Section for Selected Column */}
       <div className={`mx-3 my-1 ${theme.panelBackground} border rounded-2xl p-2 shadow-lg`}>
@@ -347,18 +394,18 @@ export const CardSetupView: React.FC = () => {
 
       {/* Bottom Dynamic Action Button */}
       <div className="px-3 pb-3 pt-1">
-        {activeCardIndex < 2 ? (
+        {setupError && <p role="alert" className="text-rose-300 text-sm mb-2">{setupError}</p>}
+        {activeCardIndex < cards.length - 1 ? (
           <button
             onClick={handleBottomAction}
             className={`w-full py-3 ${theme.accentButton} text-white font-black rounded-xl text-sm shadow-lg flex items-center justify-center gap-2 transition active:scale-95`}
           >
-            <span>Next Card ({activeCardIndex === 0 ? 'Card 2' : 'Card 3'})</span>
+            <span>Next Card (Card {activeCardIndex + 2})</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         ) : (
           <button
             onClick={handleBottomAction}
-            disabled={!allCardsComplete}
             className={`w-full py-3 font-black rounded-xl text-sm shadow-lg flex items-center justify-center gap-2 transition ${
               allCardsComplete
                 ? `${theme.accentButton} text-white active:scale-95`
@@ -370,6 +417,12 @@ export const CardSetupView: React.FC = () => {
           </button>
         )}
       </div>
+
+      {showScanner && <CardScanner cardIndex={activeCardIndex} onClose={() => {
+        setShowScanner(false);
+        setUnfilledCells(new Set());
+        setSetupError('');
+      }} />}
 
       {/* Reset Confirmation Modal */}
       <ResetConfirmModal

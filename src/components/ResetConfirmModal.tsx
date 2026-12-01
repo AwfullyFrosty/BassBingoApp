@@ -33,13 +33,13 @@ export const ResetConfirmModal: React.FC<ResetConfirmModalProps> = ({
         </div>
 
         <h3 className="text-xl font-bold text-white text-center mb-1">
-          {isRound ? 'Reset Current Round?' : 'Clear All 3 Cards?'}
+          {isRound ? 'Reset Current Round?' : 'Clear All Cards?'}
         </h3>
 
         <p className="text-slate-400 text-xs text-center mb-5 leading-relaxed">
           {isRound
-            ? 'This will clear all marked numbers and called history to start a new game, but keeps your 3 card layouts intact.'
-            : 'This will completely erase all numbers on your 3 cards and return you to the card setup screen.'}
+            ? 'This will clear all marked numbers and called history to start a new game, but keeps your card layouts intact.'
+            : 'This will completely erase all card numbers and ask how many cards you want to play.'}
         </p>
 
         <div className="flex gap-2">

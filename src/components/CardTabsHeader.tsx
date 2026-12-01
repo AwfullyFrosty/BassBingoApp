@@ -1,13 +1,18 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useBingoStore } from '../store/useBingoStore';
 import { Trophy, Sparkles } from 'lucide-react';
 
 export const CardTabsHeader: React.FC = () => {
   const { cards, activeCardIndex, setActiveCardIndex, getTheme } = useBingoStore();
   const theme = getTheme();
+  const activeTabRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    activeTabRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [activeCardIndex]);
 
   return (
-    <div className={`grid grid-cols-3 gap-1.5 px-2.5 py-1.5 ${theme.panelBackground} backdrop-blur border-b border-slate-800`}>
+    <div className={`flex overflow-x-auto gap-1.5 px-2.5 py-1.5 ${theme.panelBackground} backdrop-blur border-b border-slate-800`}>
       {cards.map((card, idx) => {
         const isActive = activeCardIndex === idx;
         const isBingo = card.isBingo;
@@ -16,8 +21,9 @@ export const CardTabsHeader: React.FC = () => {
         return (
           <button
             key={card.id}
+            ref={isActive ? activeTabRef : undefined}
             onClick={() => setActiveCardIndex(idx)}
-            className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition-all duration-200 border text-center ${
+            className={`flex-1 min-w-[90px] flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition-all duration-200 border text-center ${
               isActive
                 ? isBingo
                   ? 'bg-amber-500/20 border-amber-400 text-amber-200 shadow-lg shadow-amber-500/10'
