@@ -4,6 +4,15 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  build: {
+    rollupOptions: {
+      output: {
+        assetFileNames: (asset) => asset.name === 'eng.traineddata.gz'
+          ? 'assets/eng.traineddata.gz'
+          : 'assets/[name]-[hash][extname]',
+      },
+    },
+  },
   plugins: [
     react(),
     VitePWA({
@@ -12,7 +21,7 @@ export default defineConfig({
       manifest: {
         name: 'Bass Bingo Companion',
         short_name: 'BassBingo',
-        description: 'Track 3 Bingo cards simultaneously with instant auto-daubing and win detection.',
+        description: 'Track up to 20 Bingo cards simultaneously with instant auto-daubing and win detection.',
         theme_color: '#0f172a',
         background_color: '#0f172a',
         display: 'standalone',
@@ -32,7 +41,8 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,json}']
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,json,gz}'],
+        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       }
     })
   ]

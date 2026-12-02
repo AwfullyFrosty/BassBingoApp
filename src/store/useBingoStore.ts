@@ -18,12 +18,16 @@ interface BingoStore {
   newWinningCards: BingoCard[];
   showWinModal: boolean;
   currentThemeId: ThemeId;
+  cardsNeedingReview: string[];
 
   // Actions
   setTheme: (themeId: ThemeId) => void;
   getTheme: () => ThemeColors;
   setActiveCardIndex: (index: number) => void;
+  setCardCount: (count: number) => void;
   updateCellNumber: (cardIndex: number, row: number, col: number, value: number | '') => void;
+  applyScannedNumbers: (cardIndex: number, values: (number | '')[][]) => void;
+  confirmCardReview: (cardId: string) => void;
   callNumber: (num: number) => void;
   undoCalledNumber: (num: number) => void;
   startGame: () => { success: boolean; errors: string[] };
@@ -36,7 +40,7 @@ interface BingoStore {
 export const useBingoStore = create<BingoStore>()(
   persist(
     (set, get) => ({
-      cards: createInitialCards(),
+      cards: [],
       calledNumbers: [],
       activeCardIndex: 0,
       isGameActive: false,
@@ -44,6 +48,7 @@ export const useBingoStore = create<BingoStore>()(
       newWinningCards: [],
       showWinModal: false,
       currentThemeId: 'bass-drop',
+      cardsNeedingReview: [],
 
       setTheme: (themeId: ThemeId) => {
         set({ currentThemeId: themeId });
@@ -58,6 +63,13 @@ export const useBingoStore = create<BingoStore>()(
         set({ activeCardIndex: index });
       },
 
+      setCardCount: (count: number) => {
+        if (!Number.isInteger(count) || count < 1 || count > 20) {
+          throw new Error('Card count must be between 1 and 20.');
+        }
+        set({ cards: createInitialCards(count), activeCardIndex: 0, cardsNeedingReview: [] });
+      },
+
       updateCellNumber: (cardIndex: number, row: number, col: number, value: number | '') => {
         const { cards, calledNumbers } = get();
         const updatedCards = [...cards];
@@ -66,13 +78,31 @@ export const useBingoStore = create<BingoStore>()(
 
         updatedGrid[row][col] = {
           ...updatedGrid[row][col],
-          value: value === '' ? ('' as unknown as number) : Number(value),
+          value,
         };
 
         targetCard.grid = updatedGrid;
         updatedCards[cardIndex] = recalculateCardStatus(targetCard, calledNumbers);
 
         set({ cards: updatedCards });
+      },
+
+      applyScannedNumbers: (cardIndex, values) => {
+        const { cards, calledNumbers } = get();
+        const updatedCards = [...cards];
+        const card = updatedCards[cardIndex];
+        const grid = card.grid.map((row, r) =>
+          row.map((cell, c) => ({
+            ...cell,
+            value: r === 2 && c === 2 ? 'FREE' as const : values[r][c],
+          }))
+        );
+        updatedCards[cardIndex] = recalculateCardStatus({ ...card, grid }, calledNumbers);
+        set({ cards: updatedCards, cardsNeedingReview: [...new Set([...get().cardsNeedingReview, card.id])] });
+      },
+
+      confirmCardReview: (cardId) => {
+        set({ cardsNeedingReview: get().cardsNeedingReview.filter((id) => id !== cardId) });
       },
 
       callNumber: (num: number) => {
@@ -124,9 +154,12 @@ export const useBingoStore = create<BingoStore>()(
       },
 
       startGame: () => {
-        const { cards } = get();
+        const { cards, cardsNeedingReview } = get();
         const allErrors: string[] = [];
 
+        if (cardsNeedingReview.length > 0) {
+          allErrors.push('Review and confirm every scanned card before starting.');
+        }
         for (const card of cards) {
           const { isValid, errors } = validateCard(card);
           if (!isValid) {
@@ -134,6 +167,9 @@ export const useBingoStore = create<BingoStore>()(
           }
         }
 
+        if (cards.length === 0) {
+          allErrors.push('Choose how many cards to play first.');
+        }
         if (allErrors.length > 0) {
           return { success: false, errors: allErrors };
         }
@@ -147,6 +183,7 @@ export const useBingoStore = create<BingoStore>()(
           cards: readyCards,
           showWinModal: false,
           newWinningCards: [],
+          cardsNeedingReview: [],
         });
 
         return { success: true, errors: [] };
@@ -168,23 +205,20 @@ export const useBingoStore = create<BingoStore>()(
 
       resetAllCards: () => {
         set({
-          cards: createInitialCards(),
+          cards: [],
           calledNumbers: [],
           isGameActive: false,
           roundNumber: 1,
           activeCardIndex: 0,
           showWinModal: false,
           newWinningCards: [],
+          cardsNeedingReview: [],
         });
       },
 
       generateSampleCards: () => {
-        const sampleCards = [
-          generateRandomCard('card-1', 'Card 1'),
-          generateRandomCard('card-2', 'Card 2'),
-          generateRandomCard('card-3', 'Card 3'),
-        ];
-        set({ cards: sampleCards });
+        const sampleCards = get().cards.map((card) => generateRandomCard(card.id, card.name));
+        set({ cards: sampleCards, cardsNeedingReview: [] });
       },
 
       closeWinModal: () => {

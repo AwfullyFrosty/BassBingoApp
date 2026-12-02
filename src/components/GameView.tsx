@@ -51,7 +51,7 @@ export const GameView: React.FC = () => {
           <button
             onClick={() => setResetModalState({ isOpen: true, type: 'ROUND' })}
             className="flex items-center gap-1 px-2 py-1 bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 rounded-lg text-xs font-bold transition"
-            title="Clear marks for next game (keeps your 3 cards)"
+            title="Clear marks for next game (keeps your cards)"
           >
             <RotateCcw className="w-3 h-3 text-blue-400" />
             <span>Reset</span>
@@ -60,7 +60,7 @@ export const GameView: React.FC = () => {
           <button
             onClick={() => setResetModalState({ isOpen: true, type: 'ALL' })}
             className="flex items-center gap-1 px-2 py-1 bg-slate-900 hover:bg-rose-950/50 border border-slate-800 text-slate-300 hover:text-rose-300 rounded-lg text-xs font-bold transition"
-            title="Erase all 3 cards and start over"
+            title="Erase all cards and start over"
           >
             <PlusCircle className="w-3 h-3 text-rose-400" />
             <span>New</span>
@@ -68,7 +68,7 @@ export const GameView: React.FC = () => {
         </div>
       </header>
 
-      {/* Top 3-Card Status Badges and Tab Switcher */}
+      {/* Card Status Badges and Tab Switcher */}
       <CardTabsHeader />
 
       {/* Main Active Card Area */}
